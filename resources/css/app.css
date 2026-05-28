@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base Layer - Global Styles */
+@layer base {
+    body {
+        @apply antialiased;
+    }
+    
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+/* Components Layer - Reusable Components */
+@layer components {
+    /* Button Primary - Tema Aplikasi */
+    .btn-primary {
+        @apply px-8 py-3 bg-gradient-to-r from-gold-400 to-gold-500 text-plantation-900 font-bold rounded-full shadow-lg hover:shadow-xl hover:from-gold-300 hover:to-gold-400 transition-all duration-300 transform hover:scale-105;
+    }
+    
+    /* Button Secondary */
+    .btn-secondary {
+        @apply px-8 py-3 bg-plantation-600 text-white font-bold rounded-full shadow-lg hover:shadow-xl hover:bg-plantation-700 transition-all duration-300 transform hover:scale-105;
+    }
+    
+    /* Card Standard */
+    .card {
+        @apply bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300;
+    }
+    
+    /* Section Container */
+    .section-container {
+        @apply max-w-7xl mx-auto px-6;
+    }
+    
+    /* Heading Styles */
+    .heading-1 {
+        @apply text-4xl md:text-5xl font-extrabold text-plantation-800;
+    }
+    
+    .heading-2 {
+        @apply text-3xl md:text-4xl font-bold text-plantation-800;
+    }
+    
+    .heading-3 {
+        @apply text-2xl md:text-3xl font-bold text-plantation-800;
+    }
+}
+
+/* Utilities Layer - Custom Utilities */
+@layer utilities {
+    /* Text Gradient Utility */
+    .text-gradient-green {
+        @apply bg-gradient-to-r from-plantation-600 to-plantation-400 bg-clip-text text-transparent;
+    }
+    
+    .text-gradient-gold {
+        @apply bg-gradient-to-r from-gold-500 to-gold-400 bg-clip-text text-transparent;
+    }
+    
+    /* Background Gradient Utilities */
+    .bg-gradient-plantation {
+        @apply bg-gradient-to-br from-plantation-800 to-plantation-600;
+    }
+    
+    /* Shadow Utilities */
+    .shadow-glow-green {
+        box-shadow: 0 10px 40px rgba(16, 185, 129, 0.3);
+    }
+    
+    .shadow-glow-gold {
+        box-shadow: 0 10px 40px rgba(251, 191, 36, 0.3);
+    }
+}

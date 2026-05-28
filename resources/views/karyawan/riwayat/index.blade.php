@@ -1,0 +1,200 @@
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            {{ __('Riwayat Absensi Saya') }}
+        </h2>
+    </x-slot>
+
+    <div class="py-12">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            <!-- Statistik Cards -->
+            <div class="grid grid-cols-1 gap-4 mb-6">
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border-l-4 border-blue-500">
+                    <div class="p-6 text-center">
+                        <div class="text-sm font-medium text-gray-500 truncate">Total Hari Masuk</div>
+                        <div class="mt-1 text-3xl font-semibold text-gray-900">{{ $totalMasuk }} Hari</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6 text-gray-900">
+                    <!-- Filter Section -->
+                    <div class="mb-6 p-4 bg-gray-50 rounded-lg border">
+                        <form method="GET" action="{{ route('karyawan.riwayat.index') }}" id="filterForm">
+                            <input type="hidden" name="mode" id="filterMode" value="{{ $mode ?? 'monthly' }}">
+
+                            <div class="mb-4">
+                                <label class="block font-medium text-sm text-gray-700 mb-2">Pilih Mode Filter</label>
+                                <div class="flex space-x-2">
+                                    <button type="button" onclick="setFilterMode('monthly')" id="btnModeMonthly" class="px-3 py-1.5 rounded-md text-xs font-medium transition-all {{ ($mode ?? 'monthly') === 'monthly' ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-gray-700 border hover:bg-gray-50' }}">
+                                        Bulanan
+                                    </button>
+                                    <button type="button" onclick="setFilterMode('range')" id="btnModeRange" class="px-3 py-1.5 rounded-md text-xs font-medium transition-all {{ ($mode ?? 'monthly') === 'range' ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-gray-700 border hover:bg-gray-50' }}">
+                                        Rentang Tanggal
+                                    </button>
+                                    <button type="button" onclick="setFilterMode('daily')" id="btnModeDaily" class="px-3 py-1.5 rounded-md text-xs font-medium transition-all {{ ($mode ?? 'monthly') === 'daily' ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-gray-700 border hover:bg-gray-50' }}">
+                                        Harian
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                                <!-- Mode Monthly -->
+                                <div class="filter-group-monthly {{ ($mode ?? 'monthly') === 'monthly' ? '' : 'hidden opacity-50 pointer-events-none' }}">
+                                    <label for="bulan" class="block font-medium text-sm text-gray-700">Bulan</label>
+                                    <select name="bulan" id="bulan" class="block mt-1 w-full rounded-md shadow-sm border-gray-300 filter-input-monthly">
+                                        @for ($m=1; $m<=12; $m++)
+                                            @php $val = sprintf('%02d', $m); @endphp
+                                            <option value="{{ $val }}" {{ $bulan == $val ? 'selected' : '' }}>
+                                                {{ date('F', mktime(0,0,0,$m, 1)) }}
+                                            </option>
+                                        @endfor
+                                    </select>
+                                </div>
+                                <div class="filter-group-monthly {{ ($mode ?? 'monthly') === 'monthly' ? '' : 'hidden opacity-50 pointer-events-none' }}">
+                                    <label for="tahun" class="block font-medium text-sm text-gray-700">Tahun</label>
+                                    <select name="tahun" id="tahun" class="block mt-1 w-full rounded-md shadow-sm border-gray-300 filter-input-monthly">
+                                        @php $currentYear = date('Y'); @endphp
+                                        @for ($y=$currentYear; $y>=$currentYear-5; $y--)
+                                            <option value="{{ $y }}" {{ $tahun == $y ? 'selected' : '' }}>{{ $y }}</option>
+                                        @endfor
+                                    </select>
+                                </div>
+
+                                <!-- Mode Daily -->
+                                <div class="filter-group-daily {{ ($mode ?? 'monthly') === 'daily' ? '' : 'hidden opacity-50 pointer-events-none' }}">
+                                    <label for="tanggal" class="block font-medium text-sm text-gray-700">Pilih Tanggal</label>
+                                    <input type="date" name="tanggal" id="tanggal" value="{{ $tanggal ?? '' }}" class="block mt-1 w-full rounded-md shadow-sm border-gray-300 filter-input-daily">
+                                </div>
+
+                                <!-- Mode Range -->
+                                <div class="filter-group-range {{ ($mode ?? 'monthly') === 'range' ? '' : 'hidden opacity-50 pointer-events-none' }}">
+                                    <label for="tanggal_mulai" class="block font-medium text-sm text-gray-700">Mulai</label>
+                                    <input type="date" name="tanggal_mulai" id="tanggal_mulai" value="{{ $tanggal_mulai ?? '' }}" class="block mt-1 w-full rounded-md shadow-sm border-gray-300 filter-input-range">
+                                </div>
+                                <div class="filter-group-range {{ ($mode ?? 'monthly') === 'range' ? '' : 'hidden opacity-50 pointer-events-none' }}">
+                                    <label for="tanggal_akhir" class="block font-medium text-sm text-gray-700">Akhir</label>
+                                    <input type="date" name="tanggal_akhir" id="tanggal_akhir" value="{{ $tanggal_akhir ?? '' }}" class="block mt-1 w-full rounded-md shadow-sm border-gray-300 filter-input-range">
+                                </div>
+                            </div>
+
+                            <div class="mt-4 flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-2">
+                                <button type="submit" class="inline-flex items-center justify-center px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition shadow-sm font-semibold">
+                                    <span id="btnText">Filter Riwayat</span>
+                                    <svg id="loadingSpinner" class="hidden animate-spin ml-2 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                </button>
+                                <a href="{{ route('karyawan.riwayat.index') }}" class="inline-flex items-center justify-center px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition font-medium border border-gray-300 text-sm text-center">
+                                    Reset
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tanggal</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Jam Masuk</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Jam Keluar</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Lokasi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                @forelse ($riwayat as $absensi)
+                                    <tr>
+                                        <td>{{ \Carbon\Carbon::parse($absensi->tanggal)->isoFormat('dddd, D MMMM YYYY') }}</td>
+                                        <td class="px-6 py-4">{{ $absensi->jam_masuk }}</td>
+                                        <td class="px-6 py-4">{{ $absensi->jam_keluar ?? 'Belum Absen' }}</td>
+                                        <td class="px-6 py-4">
+                                            <a href="https://www.google.com/maps/search/?api=1&query={{ $absensi->lokasi_masuk }}" target="_blank" class="text-blue-500 hover:underline">Lihat Lokasi</a>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="4" class="px-6 py-4 text-center">Belum ada riwayat absensi.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-4">
+                        {{ $riwayat->links() }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setFilterMode(mode) {
+            document.getElementById('filterMode').value = mode;
+            
+            // Update button styles
+            const modes = ['monthly', 'range', 'daily'];
+            modes.forEach(m => {
+                const btn = document.getElementById('btnMode' + m.charAt(0).toUpperCase() + m.slice(1));
+                const groups = document.querySelectorAll('.filter-group-' + m);
+                const inputs = document.querySelectorAll('.filter-input-' + m);
+                
+                if (m === mode) {
+                    btn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+                    btn.classList.remove('bg-white', 'text-gray-700', 'border');
+                    groups.forEach(g => {
+                        g.classList.remove('hidden', 'opacity-50', 'pointer-events-none');
+                    });
+                    inputs.forEach(i => {
+                        i.disabled = false;
+                    });
+                } else {
+                    btn.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+                    btn.classList.add('bg-white', 'text-gray-700', 'border');
+                    groups.forEach(g => {
+                        g.classList.add('hidden', 'opacity-50', 'pointer-events-none');
+                    });
+                    inputs.forEach(i => {
+                        i.disabled = true;
+                    });
+                }
+            });
+        }
+
+        document.getElementById('filterForm').addEventListener('submit', function(e) {
+            const mode = document.getElementById('filterMode').value;
+            let isValid = true;
+
+            if (mode === 'daily') {
+                const tanggal = document.getElementById('tanggal').value;
+                if (!tanggal) {
+                    alert('Silakan pilih tanggal.');
+                    isValid = false;
+                }
+            } else if (mode === 'range') {
+                const tglMulai = document.getElementById('tanggal_mulai').value;
+                const tglAkhir = document.getElementById('tanggal_akhir').value;
+                if (!tglMulai || !tglAkhir) {
+                    alert('Silakan pilih rentang tanggal lengkap.');
+                    isValid = false;
+                }
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+                return false;
+            }
+
+            document.getElementById('btnText').textContent = 'Memproses...';
+            document.getElementById('loadingSpinner').classList.remove('hidden');
+        });
+
+        // Initialize on load
+        window.addEventListener('load', () => {
+            const currentMode = document.getElementById('filterMode').value;
+            setFilterMode(currentMode);
+        });
+    </script>
+</x-app-layout>
